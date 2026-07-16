@@ -34,7 +34,7 @@ func setupClient(t *testing.T) *Client {
 		t.Skip("Skipping test: PDF_GENERATOR_AUTH_KEY and PDF_GENERATOR_ENDPOINT must be set")
 	}
 
-	client, err := New(authKey, gateway, WithTimeout(120*time.Second))
+	client, err := NewJwtAuth(authKey, gateway, WithTimeout(120*time.Second))
 	if err != nil {
 		t.Fatalf("Failed to create client: %v", err)
 	}
@@ -139,7 +139,7 @@ func TestClientCreation(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			client, err := New(tt.authKey, tt.gateway)
+			client, err := NewJwtAuth(tt.authKey, tt.gateway)
 			if tt.expectError {
 				if err == nil {
 					t.Error("Expected error but got none")

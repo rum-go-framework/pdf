@@ -198,10 +198,24 @@ func WithInsecureSkipVerify() Option {
 	}
 }
 
-func New(authKey, faasGateway string, opts ...Option) (*Client, error) {
+// New builds a client for a server running without authentication
+// (AUTH_MODE=none|disabled|off on the server side). No Authorization header is
+// sent. Use NewJwtAuth when the server enforces JWT authentication.
+func New(faasGateway string, opts ...Option) (*Client, error) {
+	return newClient("", faasGateway, opts...)
+}
+
+// NewJwtAuth builds a client that authenticates every request with the given
+// JWT, sent in the Authorization header. authKey must not be empty; use New for
+// servers running without authentication.
+func NewJwtAuth(authKey, faasGateway string, opts ...Option) (*Client, error) {
 	if authKey == "" {
 		return nil, ErrInvalidAuth
 	}
+	return newClient(authKey, faasGateway, opts...)
+}
+
+func newClient(authKey, faasGateway string, opts ...Option) (*Client, error) {
 	if faasGateway == "" {
 		return nil, ErrInvalidGateway
 	}
@@ -278,7 +292,9 @@ func (c *Client) Convert(ctx context.Context, w io.Writer, content string, templ
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", c.authKey)
+	if c.authKey != "" {
+		req.Header.Set("Authorization", c.authKey)
+	}
 	req.Header.Set("X-Correlation-ID", correlationID)
 
 	resp, err := c.httpClient.Do(req)
