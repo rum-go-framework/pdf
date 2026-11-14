@@ -1,4 +1,4 @@
-module github.com/4sigma/typstpdfgenerator
+module github.com/rum-go-framework/pdf
 
 go 1.25.4
 

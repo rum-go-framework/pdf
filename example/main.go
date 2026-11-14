@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	typstpdfgenerator "github.com/4sigma/typstpdfgenerator"
+	typstpdfgenerator "github.com/rum-go-framework/pdf"
 )
 
 func main() {
