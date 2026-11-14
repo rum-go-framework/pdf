@@ -1,4 +1,4 @@
-package typstpdfgenerator
+package pdf
 
 import (
 	"bytes"

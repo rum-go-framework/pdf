@@ -1,4 +1,4 @@
-# typst-pdf-generator-go
+# pdf — Typst PDF generator client
 Go client for generating PDFs with typst-pdf-generator.
 
 ## Usage
@@ -15,20 +15,20 @@ import (
 	"log"
 	"time"
 
-	typstpdfgenerator "github.com/4Sigma/typst-pdf-generator-go"
+	"github.com/rum-go-framework/pdf"
 )
 
 func main() {
-	client, err := typstpdfgenerator.New(
+	client, err := pdf.New(
 		"YOUR_AUTH_KEY",
 		"https://YOUR_FAAS_GATEWAY/function/typst",
-		typstpdfgenerator.WithTimeout(120*time.Second),
+		pdf.WithTimeout(120*time.Second),
 	)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	ctx := typstpdfgenerator.WithCorrelationID(context.Background(), "my-correlation-id")
+	ctx := pdf.WithCorrelationID(context.Background(), "my-correlation-id")
 
 	info, err := client.SavePDF(
 		ctx,

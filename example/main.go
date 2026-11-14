@@ -5,19 +5,19 @@ import (
 	"log"
 	"time"
 
-	typstpdfgenerator "github.com/rum-go-framework/pdf"
+	"github.com/rum-go-framework/pdf"
 )
 
 func main() {
-	client, err := typstpdfgenerator.New(
+	client, err := pdf.New(
 		"http://localhost:8085/",
-		typstpdfgenerator.WithTimeout(120*time.Second),
+		pdf.WithTimeout(120*time.Second),
 	)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	ctx := typstpdfgenerator.WithCorrelationID(context.Background(), "my-correlation-id")
+	ctx := pdf.WithCorrelationID(context.Background(), "my-correlation-id")
 
 	info, err := client.SavePDF(
 		ctx,
