@@ -1,52 +1,26 @@
-# Typst Test Templates
+# Typst test templates
 
-This directory contains test templates organized by use case. Each template is in its own directory with all required assets (images, fonts, data files, etc.).
+These fixtures exercise the Go PDF client's generation methods against a Typst service. The server must have `typst` installed and on its `PATH`. See the [module testing notes](../../README.md#testing) for the endpoint and JWT settings.
 
 ## Structure
 
-```
-test/typst/
-├── aero-navigator/          # Aviation navigation log template
-├── complete-document/       # Multi-page document with various features
-├── dashing-dept-news/       # Newsletter template with images
-├── elspub/                  # Academic publication with JSON and Markdown
-├── high-resolution/         # High-res output test (--ppi 300)
-├── invalid-test/            # Invalid syntax for error testing
-├── options-test/            # Options parameter testing
-├── plots-document/          # Data visualization with plotst
-├── response-info-test/      # Response metadata testing
-└── simple-test/             # Basic template for quick tests
-```
+| Directory | Coverage |
+| --- | --- |
+| `aero-navigator` | Aviation navigation log |
+| `complete-document` | Multipage document |
+| `dashing-dept-news` | Newsletter with an image |
+| `elspub` | Academic publication with JSON, Markdown, an image, and fonts |
+| `high-resolution` | Compilation with `--ppi 300` |
+| `invalid-test` | Invalid Typst syntax |
+| `options-test` | Compiler options |
+| `plots-document` | Plots using the `plotst` package |
+| `response-info-test` | Response metadata |
+| `simple-test` | Basic template |
 
-## Template Organization
+## Using fixtures in tests
 
-Each template directory contains:
-- `<name>.typ` - The main Typst template file
-- Additional assets as needed (images, fonts, JSON, etc.)
+The private `loadTemplate` helper in [the module tests](../../typst-pdf-generator_test.go) checks for a template at a path relative to `test/typst` and returns its path. The private `loadMediaFiles` helper takes a map from the names the template expects to local file paths, which the tests resolve from the module root. For example, the newsletter fixture maps `prometheus.png` to `test/typst/dashing-dept-news/prometheus.png`. The helper logs and skips unreadable assets.
 
-## Usage in Tests
+## Adding templates
 
-Templates are loaded using the `loadTemplate()` helper:
-
-```go
-templatePath := loadTemplate(t, templateSimpleTest)
-```
-
-Media files are loaded with `loadMediaFiles()`:
-
-```go
-media := loadMediaFiles(t, map[string]string{
-    "image.png": "test/typst/example/image.png",
-})
-```
-
-## Adding New Templates
-
-1. Create a new directory: `test/typst/my-template/`
-2. Add the template file: `my-template.typ`
-3. Add any required assets (images, fonts, etc.)
-4. Add a constant in `typst-pdf-generator_test.go`:
-   ```go
-   templateMyTemplate = "my-template/my-template.typ"
-   ```
-5. Write your test using the helper functions
+Create a directory for the fixture and keep its `.typ` file and required assets together. Add a constant for the template's relative path in `typst-pdf-generator_test.go`, then pass the template and its assets to the test's generation method.
