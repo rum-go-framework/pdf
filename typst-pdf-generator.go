@@ -78,6 +78,10 @@ func (e *ConnectionError) Error() string {
 	}
 }
 
+// Is makes errors.Is(err, ErrConnection) hold even when Err is set and Unwrap
+// exposes only the cause.
+func (e *ConnectionError) Is(target error) bool { return target == ErrConnection }
+
 func (e *ConnectionError) Unwrap() error {
 	if e.Err != nil {
 		return e.Err
@@ -228,6 +232,9 @@ func newClient(authKey, faasGateway string, opts ...Option) (*Client, error) {
 	if gatewayURL.Scheme != "http" && gatewayURL.Scheme != "https" {
 		return nil, &ConnectionError{Message: "invalid endpoint scheme: expected http or https"}
 	}
+	if gatewayURL.Hostname() == "" {
+		return nil, &ConnectionError{Message: "invalid endpoint: missing host"}
+	}
 
 	client := &Client{
 		authKey: authKey,
@@ -368,7 +375,7 @@ func (c *Client) GeneratePDFFromFile(ctx context.Context, w io.Writer, content, 
 	templateData, err := os.ReadFile(templateFilePath)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return ResponseInfo{}, fmt.Errorf("template file not found: %s", templateFilePath)
+			return ResponseInfo{}, fmt.Errorf("template file not found: %s: %w", templateFilePath, err)
 		}
 		return ResponseInfo{}, fmt.Errorf("failed to read template file: %w", err)
 	}
@@ -385,7 +392,7 @@ func (c *Client) SavePDF(ctx context.Context, content, templateFilePath, outputP
 	templateData, err := os.ReadFile(templateFilePath)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return ResponseInfo{}, fmt.Errorf("template file not found: %s", templateFilePath)
+			return ResponseInfo{}, fmt.Errorf("template file not found: %s: %w", templateFilePath, err)
 		}
 		return ResponseInfo{}, fmt.Errorf("failed to read template file: %w", err)
 	}

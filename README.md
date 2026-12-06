@@ -79,11 +79,11 @@ Reuse a configured client across goroutines. Keep shared inputs read-only, use s
 
 ## Errors
 
-- Use `errors.Is` with `pdf.ErrInvalidGateway` for an empty endpoint and `pdf.ErrInvalidAuth` for an empty JWT. Supply a full endpoint URL with a host. Some invalid URLs only fail on the first request.
+- Use `errors.Is` with `pdf.ErrInvalidGateway` for an empty endpoint and `pdf.ErrInvalidAuth` for an empty JWT. Supply a full endpoint URL with an `http` or `https` scheme and a host; otherwise construction returns a `*pdf.ConnectionError` for URLs that parse but fail that check (unparsable URLs return a `*url.Error`). Some other invalid URLs only fail on the first request.
 - Use `errors.As` for `*pdf.HTTPError` on any status other than `200 OK`. It carries `StatusCode`, `Status`, `Body` and `CorrelationID` and matches `pdf.ErrConnection`.
 - Use `errors.Is(err, pdf.ErrNotGenerated)` when the service reports a generation failure or omits PDF data from a successful HTTP response. Use `errors.As` for `*pdf.NotGeneratedError` to inspect `Message` and `CorrelationID`.
-- Use `errors.As` for `*pdf.ConnectionError`, which covers unsupported URL schemes, request failures, response reads and malformed JSON in a `200 OK` response. When it wraps a cause, `errors.Is` can match that cause, such as `context.DeadlineExceeded` or `context.Canceled`.
-- Check errors from local file operations, base64 decoding and output writes too. Missing templates produce a descriptive error without wrapping `os.ErrNotExist`.
+- Use `errors.As` for `*pdf.ConnectionError`, which covers unsupported URL schemes, request failures, response reads and malformed JSON in a `200 OK` response. `errors.Is(err, pdf.ErrConnection)` always matches, and when it wraps a cause `errors.Is` can also match that cause, such as `context.DeadlineExceeded` or `context.Canceled`.
+- Check errors from local file operations, base64 decoding and output writes too. Missing templates produce a descriptive error that wraps `os.ErrNotExist`.
 
 ## Anti-patterns
 

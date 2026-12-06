@@ -3,6 +3,7 @@ package pdf
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -116,6 +117,18 @@ func TestClientCreation(t *testing.T) {
 			authKey:     "test-key",
 			gateway:     "https://example.com/function/typst",
 			expectError: false,
+		},
+		{
+			name:        "port only",
+			authKey:     "test-key",
+			gateway:     "http://:8080/function/typst",
+			expectError: true,
+		},
+		{
+			name:        "missing host",
+			authKey:     "test-key",
+			gateway:     "http:///function/typst",
+			expectError: true,
 		},
 		{
 			name:        "empty auth key",
@@ -502,4 +515,26 @@ func TestIntegration_AllExamples(t *testing.T) {
 	}
 	t.Logf("Generated %d PDFs, total size: %d bytes", len(results), total)
 	t.Logf("Output directory: %s", outputDir)
+}
+
+func TestConnectionErrorMatchesSentinelWithCause(t *testing.T) {
+	err := error(&ConnectionError{Err: context.DeadlineExceeded})
+	if !errors.Is(err, ErrConnection) || !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("errors.Is must match both ErrConnection and the cause: %v", err)
+	}
+}
+
+func TestMissingTemplateKeepsErrNotExist(t *testing.T) {
+	client, err := New("http://localhost:1/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.GeneratePDFFromFile(context.Background(), &bytes.Buffer{}, "", "non-existent-file.typ", nil, nil)
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("GeneratePDFFromFile err = %v, want os.ErrNotExist in chain", err)
+	}
+	_, err = client.SavePDF(context.Background(), "", "non-existent-file.typ", filepath.Join(t.TempDir(), "out.pdf"), nil, nil)
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("SavePDF err = %v, want os.ErrNotExist in chain", err)
+	}
 }
